@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user_profile.user.get_full_name }} - Profile - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%);">
+    <div class="container">
+        <div class="row">
+            <!-- Profile Card -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%);">
+                    <div class="card-body text-center p-5">
+                        {% if user_profile.profile_image %}
+                            <img src="{{ user_profile.profile_image.url }}" alt="{{ user_profile.user.get_full_name }}" class="rounded-circle mb-4 shadow-lg" width="180" height="180" style="object-fit: cover; border: 4px solid #7c3aed;">
+                        {% else %}
+                            <svg width="180" height="180" xmlns="http://www.w3.org/2000/svg" class="rounded-circle mb-4 shadow-lg" style="border: 4px solid #7c3aed;">
+                                <defs>
+                                    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#7c3aed;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#6d28d9;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="180" height="180" fill="url(#grad)" rx="90"/>
+                                <text x="90" y="100" font-size="80" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif">👤</text>
+                            </svg>
+                        {% endif %}
+                        
+                        <h3 class="fw-bold mb-1" style="color: #7c3aed;">{{ user_profile.user.get_full_name }}</h3>
+                        <p class="text-muted mb-3" style="font-size: 0.95rem;">{{ user_profile.get_user_type_display }}</p>
+                        
+                        {% if user_profile.location %}
+                            <p class="mb-3" style="color: #0891b2;">
+                                <i class="fas fa-map-marker-alt"></i> {{ user_profile.location }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if user_profile.bio %}
+                            <p class="text-muted mt-4 mb-4" style="line-height: 1.6;">{{ user_profile.bio }}</p>
+                        {% endif %}
+                        
+                        <div class="d-flex gap-2 justify-content-center mb-4">
+                            {% if user_profile.linkedin_url %}
+                                <a href="{{ user_profile.linkedin_url }}" target="_blank" class="btn btn-sm" style="background: linear-gradient(135deg, #0a66c2 0%, #084e8f 100%); color: white; min-height: 40px;">
+                                    <i class="fab fa-linkedin"></i> LinkedIn
+                                </a>
+                            {% endif %}
+                            {% if user_profile.github_url %}
+                                <a href="{{ user_profile.github_url }}" target="_blank" class="btn btn-sm" style="background: #333; color: white; min-height: 40px;">
+                                    <i class="fab fa-github"></i> GitHub
+                                </a>
+                            {% endif %}
+                        </div>
+                        
+                        {% if user.is_authenticated and user == user_profile.user %}
+                            <a href="{% url 'edit_profile' %}" class="btn w-100 fw-bold" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; min-height: 44px;">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Details -->
+            <div class="col-lg-8">
+                {% if user_profile.user_type == 'job_seeker' %}
+                    {% if job_seeker %}
+                        <!-- Professional Information -->
+                        <div class="card shadow-lg border-0 mb-4">
+                            <div class="card-header" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; border: none;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-briefcase"></i> Professional Information</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                {% if job_seeker.headline %}
+                                    <p class="mb-4">
+                                        <strong style="color: #7c3aed;">Professional Headline</strong><br>
+                                        <span style="font-size: 1.1rem;">{{ job_seeker.headline }}</span>
+                                    </p>
+                                {% endif %}
+                                
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <p>
+                                            <strong style="color: #06b6d4;">Experience Level</strong><br>
+                                            <span class="badge" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; padding: 0.5rem 1rem; font-size: 0.9rem;">{{ job_seeker.get_experience_level_display }}</span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p>
+                                            <strong style="color: #ec4899;">Years of Experience</strong><br>
+                                            <span style="font-size: 1.3rem; color: #ec4899; font-weight: bold;">{{ job_seeker.years_of_experience }}</span> years
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                {% if job_seeker.current_company %}
+                                    <p class="mb-0">
+                                        <strong style="color: #7c3aed;">Current Company</strong><br>
+                                        {{ job_seeker.current_company }}
+                                        {% if job_seeker.current_title %}
+                                            <br><small class="text-muted">{{ job_seeker.current_title }}</small>
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if portfolio %}
+                        <!-- Portfolio Section -->
+                        <div class="card shadow-lg border-0">
+                            <div class="card-header" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; border: none;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-briefcase"></i> Portfolio Showcase</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <h6 class="fw-bold mb-2" style="color: #7c3aed;">{{ portfolio.title }}</h6>
+                                <p class="mb-3 text-muted">{{ portfolio.summary }}</p>
+                                <p class="text-muted small">
+                                    <i class="fas fa-eye"></i> {{ portfolio.views_count }} views
+                                </p>
+                                <a href="{% url 'view_user_portfolio' job_seeker.id %}" class="btn btn-sm fw-bold" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; min-height: 40px;">
+                                    <i class="fas fa-arrow-right"></i> View Full Portfolio
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                
+                {% else %}
+                    <!-- Employer Information -->
+                    {% if employer %}
+                        <div class="card shadow-lg border-0 mb-4">
+                            <div class="card-header" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-building"></i> Employer Profile</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <h6 class="fw-bold mb-3" style="color: #f59e0b; font-size: 1.2rem;">{{ employer.company_name }}</h6>
+                                
+                                {% if employer.company_description %}
+                                    <p class="mb-4 text-muted">{{ employer.company_description }}</p>
+                                {% endif %}
+                                
+                                <div class="row mb-4">
+                                    {% if employer.industry %}
+                                        <div class="col-md-6">
+                                            <p>
+                                                <strong style="color: #7c3aed;">Industry</strong><br>
+                                                <span class="badge" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white;">{{ employer.industry }}</span>
+                                            </p>
+                                        </div>
+                                    {% endif %}
+                                    {% if employer.company_size %}
+                                        <div class="col-md-6">
+                                            <p>
+                                                <strong style="color: #06b6d4;">Company Size</strong><br>
+                                                <span class="badge" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white;">{{ employer.company_size }}</span>
+                                            </p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if employer.verified %}
+                                    <span class="badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 0.5rem 1rem;">
+                                        <i class="fas fa-check-circle"></i> Verified Employer
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if opportunities_count %}
+                        <!-- Active Opportunities -->
+                        <div class="card shadow-lg border-0">
+                            <div class="card-header" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white; border: none;">
+                                <h5 class="fw-bold mb-0"><i class="fas fa-briefcase"></i> Active Opportunities</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="mb-3">
+                                    This employer has <strong style="color: #ec4899;">{{ opportunities_count }}</strong> active opportunity listings.
+                                </p>
+                                <a href="{% url 'opportunities' %}?employer={{ employer.id }}" class="btn btn-sm fw-bold" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white; min-height: 40px;">
+                                    <i class="fas fa-search"></i> Browse Opportunities
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

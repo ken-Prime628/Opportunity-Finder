@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}OpportunityAI - Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">AI-powered discovery</p>
+        <h1>OpportunityAI</h1>
+        <p class="subtitle">AI-powered opportunity discovery for youth</p>
+        <a class="btn primary" href="{{ url_for('profile') }}">Start Discovering</a>
+    </div>
+    <div class="hero-card">
+        <h3>What you get</h3>
+        <ul>
+            <li><i class="fas fa-magic"></i> Smart recommendations</li>
+            <li><i class="fas fa-rocket"></i> Scholarships & internships</li>
+            <li><i class="fas fa-users"></i> Hackathons & competitions</li>
+        </ul>
+    </div>
+</section>
+{% endblock %}

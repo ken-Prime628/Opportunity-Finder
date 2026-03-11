@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%); min-height: 100vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card shadow-2xl border-0" style="background: white; border-radius: 16px; overflow: hidden;">
+                    <!-- Gradient header -->
+                    <div style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); padding: 2rem; text-align: center; color: white;">
+                        <h1 class="fw-bold mb-0" style="font-size: 2rem;">Welcome Back</h1>
+                        <p class="mb-0" style="opacity: 0.9; margin-top: 0.5rem;">Let's find your next opportunity</p>
+                    </div>
+                    <div class="card-body p-5">
+                        
+                        <form method="POST" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.username.id_for_label }}" class="form-label fw-bold" style="color: #7c3aed;">Email Address</label>
+                                {{ form.username }}
+                                <style>
+                                    #id_username { border: 2px solid #e5e7eb; border-radius: 8px; min-height: 44px; transition: all 0.3s ease; }
+                                    #id_username:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1); outline: none; }
+                                </style>
+                                {% if form.username.errors %}
+                                    <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.password.id_for_label }}" class="form-label fw-bold" style="color: #7c3aed;">Password</label>
+                                {{ form.password }}
+                                <style>
+                                    #id_password { border: 2px solid #e5e7eb; border-radius: 8px; min-height: 44px; transition: all 0.3s ease; }
+                                    #id_password:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1); outline: none; }
+                                </style>
+                                {% if form.password.errors %}
+                                    <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="submit" class="btn w-100 fw-bold mb-4" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; min-height: 48px; font-size: 1rem; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 15px 35px rgba(124, 58, 237, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                                <i class="fas fa-sign-in-alt me-2"></i> Sign In to Your Account
+                            </button>
+                        </form>
+                        
+                        <div style="border-top: 1px solid #e5e7eb; padding-top: 1.5rem;">
+                            <p class="text-center text-muted mb-3">
+                                New to Opportunity Finder? <a href="{% url 'register' %}" class="fw-bold" style="color: #7c3aed; text-decoration: none;">Create Account</a>
+                            </p>
+                            <p class="text-center text-muted mb-0">
+                                <a href="#" class="text-decoration-none" style="color: #06b6d4;">Forgot your password?</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

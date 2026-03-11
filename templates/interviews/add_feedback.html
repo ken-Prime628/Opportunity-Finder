@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview Feedback - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white;">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fas fa-comment"></i> Interview Feedback
+                        </h4>
+                    </div>
+                    
+                    <div class="card-body p-5">
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Please share your feedback about the interview with <strong>{{ interview.application.opportunity.employer.company_name }}</strong>
+                        </div>
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+                        
+                        <form method="POST" class="needs-validation">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.rating.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-star text-warning me-2"></i>Overall Rating
+                                </label>
+                                {{ form.rating }}
+                                {% if form.rating.errors %}
+                                    <div class="text-danger mt-2">{{ form.rating.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.interviewer_feedback.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-pen-to-square text-primary me-2"></i>Your Feedback
+                                </label>
+                                {{ form.interviewer_feedback }}
+                                {% if form.interviewer_feedback.errors %}
+                                    <div class="text-danger mt-2">{{ form.interviewer_feedback.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted d-block mt-2">Tell us about your interview experience, the questions asked, and your impressions.</small>
+                            </div>
+                            
+                            <div class="mb-5">
+                                <label for="{{ form.would_accept_offer.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-handshake text-success me-2"></i>Would you accept an offer?
+                                </label>
+                                <div>
+                                    {{ form.would_accept_offer }}
+                                </div>
+                                {% if form.would_accept_offer.errors %}
+                                    <div class="text-danger mt-2">{{ form.would_accept_offer.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                    <i class="fas fa-paper-plane"></i> Submit Feedback
+                                </button>
+                                <a href="{% url 'my_interviews' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

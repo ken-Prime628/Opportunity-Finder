@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Applications - Opportunity Finder{% endblock %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-1"><i class="fas fa-clipboard-list"></i> My Applications</h1>
+                <p class="lead text-muted">Track the status of all your applications.</p>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="mb-4 border-bottom d-flex flex-wrap">
+            <a href="{% url 'my_applications' %}" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if not status %}#2563eb{% else %}transparent{% endif %}; color:{% if not status %}#2563eb{% else %}#6b7280{% endif %}; text-decoration:none;">
+                All <span class="badge ms-2" style="background:#e5e7eb; color:#374151;">{{ applications.count }}</span>
+            </a>
+            <a href="?status=submitted" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='submitted' %}#06b6d4{% else %}transparent{% endif %}; color:{% if status=='submitted' %}#06b6d4{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Submitted
+            </a>
+            <a href="?status=reviewing" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='reviewing' %}#f59e0b{% else %}transparent{% endif %}; color:{% if status=='reviewing' %}#f59e0b{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Under Review
+            </a>
+            <a href="?status=shortlisted" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='shortlisted' %}#22c55e{% else %}transparent{% endif %}; color:{% if status=='shortlisted' %}#22c55e{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Shortlisted
+            </a>
+            <a href="?status=interview_scheduled" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='interview_scheduled' %}#2563eb{% else %}transparent{% endif %}; color:{% if status=='interview_scheduled' %}#2563eb{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Interview Scheduled
+            </a>
+            <a href="?status=rejected" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='rejected' %}#ef4444{% else %}transparent{% endif %}; color:{% if status=='rejected' %}#ef4444{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Rejected
+            </a>
+            <a href="?status=accepted" class="px-4 py-3 fw-bold" style="border-bottom:3px solid {% if status=='accepted' %}#8b5cf6{% else %}transparent{% endif %}; color:{% if status=='accepted' %}#8b5cf6{% else %}#6b7280{% endif %}; text-decoration:none;">
+                Accepted
+            </a>
+        </div>
+
+        {% if applications %}
+        <div class="d-flex flex-column gap-3">
+            {% for app in applications %}
+            <div class="card shadow-lg border-0 hover-rise p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <a href="{% url 'opportunity_detail' app.opportunity.id %}" class="text-decoration-none"><h5 class="fw-bold mb-1">{{ app.opportunity.title }}</h5></a>
+                        <p class="text-muted mb-0">{{ app.opportunity.employer.company_name }}</p>
+                    </div>
+                    <span class="badge bg-light text-dark">{{ app.applied_date|date:"M d, Y" }}</span>
+                </div>
+                <p class="small text-muted mb-3">{{ app.opportunity.description|truncatewords:30 }}</p>
+                <div class="d-flex align-items-center gap-2">
+                    {% if app.status == 'submitted' %}
+                        <span class="badge bg-info">Submitted</span>
+                    {% elif app.status == 'reviewing' %}
+                        <span class="badge bg-warning">Under Review</span>
+                    {% elif app.status == 'shortlisted' %}
+                        <span class="badge bg-success">Shortlisted</span>
+                    {% elif app.status == 'interview_scheduled' %}
+                        <span class="badge bg-primary">Interview Scheduled</span>
+                    {% elif app.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% elif app.status == 'accepted' %}
+                        <span class="badge bg-primary">Accepted</span>
+                    {% endif %}
+                    <a href="{% url 'application_detail' app.id %}" class="btn btn-sm btn-outline-primary ms-auto">View</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm text-center py-5">
+            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+            <h5 class="fw-bold mb-2">No Applications Yet</h5>
+            <p class="text-muted mb-4">Submit an application to track its progress here.</p>
+            <a href="{% url 'opportunities' %}" class="btn btn-primary">Browse Opportunities</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

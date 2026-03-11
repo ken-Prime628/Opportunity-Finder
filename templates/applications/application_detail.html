@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Details - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 offset-lg-2">
+                <div class="card shadow-lg border-0 mb-4">
+                    <div class="card-header bg-gradient text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0"><i class="fas fa-file-alt me-2"></i>Application Details</h4>
+                            <span class="badge {% if application.status == 'applied' %}bg-info{% elif application.status == 'viewed' %}bg-warning{% elif application.status == 'shortlisted' %}bg-success{% elif application.status == 'withdrawn' %}bg-danger{% elif application.status == 'rejected' %}bg-danger{% endif %}">
+                                {{ application.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Opportunity Info -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-briefcase me-2"></i>Opportunity</h5>
+                            <div class="card bg-light border-0">
+                                <div class="card-body">
+                                    <h6 class="card-title fw-bold">{{ application.opportunity.title }}</h6>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-building me-1"></i>
+                                        <strong>{{ application.opportunity.employer.company_name }}</strong>
+                                    </p>
+                                    <p class="card-text">{{ application.opportunity.description|truncatewords:50 }}</p>
+                                    <a href="{% url 'opportunity_detail' application.opportunity.id %}" class="btn btn-sm btn-primary">
+                                        View Opportunity <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Job Seeker Info (for employers) -->
+                        {% if user.profile.user_type == 'employer' %}
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3"><i class="fas fa-user me-2"></i>Candidate</h5>
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="card-title fw-bold">
+                                            {{ application.job_seeker.user_profile.get_full_name }}
+                                        </h6>
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-envelope me-1"></i>
+                                            {{ application.job_seeker.user_profile.user.email }}
+                                        </p>
+                                        <a href="{% url 'view_profile' application.job_seeker.user_profile.id %}" class="btn btn-sm btn-primary">
+                                            View Profile <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Application Details -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-clock me-2"></i>Timeline</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <p class="text-muted small mb-1">Applied On</p>
+                                            <p class="fw-bold">{{ application.created_at|date:"M d, Y" }} at {{ application.created_at|date:"h:i A" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <p class="text-muted small mb-1">Last Updated</p>
+                                            <p class="fw-bold">{{ application.updated_at|date:"M d, Y" }} at {{ application.updated_at|date:"h:i A" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cover Letter / Message -->
+                        {% if application.cover_letter %}
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3"><i class="fas fa-message me-2"></i>Cover Letter</h5>
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <p>{{ application.cover_letter|linebreaks }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="{% url 'my_applications' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Applications
+                            </a>
+                            {% if user.profile.user_type == 'job_seeker' and application.status != 'withdrawn' %}
+                                <a href="{% url 'withdraw_application' application.id %}" class="btn btn-danger ms-auto">
+                                    <i class="fas fa-trash me-2"></i>Withdraw Application
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

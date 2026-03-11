@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ portfolio.title }} - Portfolio - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-5">
+                        <h1 class="display-5 fw-bold mb-2">{{ portfolio.title }}</h1>
+                        <p class="lead text-muted mb-4">by <strong>{{ job_seeker.user_profile.user.get_full_name }}</strong></p>
+                        
+                        <div class="mb-4">
+                            <p>{{ portfolio.summary }}</p>
+                        </div>
+                        
+                        {% if portfolio.skills.all %}
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3">Skills</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for skill in portfolio.skills.all %}
+                                        <span class="badge bg-light text-dark">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        {% if portfolio.portfolio_url %}
+                            <div class="mb-4">
+                                <a href="{{ portfolio.portfolio_url }}" target="_blank" class="btn btn-primary">
+                                    <i class="fas fa-external-link-alt"></i> Visit Portfolio Website
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if portfolio.work_samples.all %}
+                    <div class="mb-4">
+                        <h3 class="fw-bold mb-4">Work Samples</h3>
+                        <div class="row">
+                            {% for sample in portfolio.work_samples.all %}
+                                <div class="col-md-6 mb-4">
+                                    <div class="card shadow-sm border-0 h-100">
+                                        {% if sample.image %}
+                                            <img src="{{ sample.image.url }}" class="card-img-top" alt="{{ sample.title }}" style="height: 200px; object-fit: cover;">
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h6 class="fw-bold">{{ sample.title }}</h6>
+                                            <p class="text-muted small mb-3">{{ sample.description|truncatewords:20 }}</p>
+                                            {% if sample.tech_list %}
+                                                <div class="mb-3">
+                                                    {% for tech in sample.tech_list %}
+                                                        <span class="badge bg-info">{{ tech }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            {% if sample.url %}
+                                                <a href="{{ sample.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    View Project <i class="fas fa-arrow-right"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            {% if job_seeker.user_profile.profile_image %}
+                                <img src="{{ job_seeker.user_profile.profile_image.url }}" alt="{{ job_seeker.user_profile.user.get_full_name }}" class="rounded-circle mb-3" width="120" height="120" style="object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+                                    <i class="fas fa-user fa-3x text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="fw-bold text-center mb-1">{{ job_seeker.user_profile.user.get_full_name }}</h5>
+                        {% if job_seeker.headline %}
+                            <p class="text-muted text-center mb-3">{{ job_seeker.headline }}</p>
+                        {% endif %}
+                        
+                        <hr>
+                        
+                        {% if job_seeker.user_profile.location %}
+                            <p class="mb-2">
+                                <i class="fas fa-map-marker-alt text-primary"></i>
+                                {{ job_seeker.user_profile.location }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if job_seeker.years_of_experience %}
+                            <p class="mb-2">
+                                <i class="fas fa-briefcase text-primary"></i>
+                                {{ job_seeker.years_of_experience }} years experience
+                            </p>
+                        {% endif %}
+                        
+                        <div class="mt-4">
+                            <small class="text-muted">
+                                👁️ {{ portfolio.views_count }} views
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

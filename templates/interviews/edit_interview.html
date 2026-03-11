@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Interview - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white;">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fas fa-edit"></i> Edit Interview
+                        </h4>
+                    </div>
+                    
+                    <div class="card-body p-5">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+                        
+                        <form method="POST" class="needs-validation">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.scheduled_at.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-clock text-primary me-2"></i>Date & Time
+                                </label>
+                                {{ form.scheduled_at }}
+                                {% if form.scheduled_at.errors %}
+                                    <div class="text-danger mt-2">{{ form.scheduled_at.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.interview_type.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-video text-info me-2"></i>Interview Type
+                                </label>
+                                {{ form.interview_type }}
+                                {% if form.interview_type.errors %}
+                                    <div class="text-danger mt-2">{{ form.interview_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.interviewer_name.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-user text-success me-2"></i>Interviewer Name
+                                </label>
+                                {{ form.interviewer_name }}
+                                {% if form.interviewer_name.errors %}
+                                    <div class="text-danger mt-2">{{ form.interviewer_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="{{ form.location.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-map-marker-alt text-danger me-2"></i>Location/Link
+                                </label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="text-danger mt-2">{{ form.location.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-5">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-sticky-note text-warning me-2"></i>Additional Notes
+                                </label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="text-danger mt-2">{{ form.notes.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <a href="{% url 'my_interviews' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Your Recommendations - OpportunityAI{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>Top picks for you</h2>
+    <p class="text-muted">Based on your skills: {{ profile.skills|join(', ') }} and interests: {{ profile.interests|join(', ') }}</p>
+    <div class="cards">
+        {% for opp in opportunities %}
+        <article class="opp-card">
+            <div class="tag">{{ opp.category|title }}</div>
+            <h3>{{ opp.title }}</h3>
+            <p class="muted">{{ opp.organization }} · {{ opp.location }}</p>
+            {% if opp.deadline %}<p class="deadline"><i class="fas fa-clock"></i> Deadline: {{ opp.deadline }}</p>{% endif %}
+            <p>{{ opp.description }}</p>
+            <a class="btn ghost" href="{{ opp.link }}" target="_blank" rel="noopener">Apply Now</a>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>Ask OpportunityAI</h2>
+    <div class="chat">
+        <div id="chat-log"></div>
+        <div class="chat-input">
+            <input id="chat-message" type="text" placeholder="Ask about internships, scholarships..." />
+            <button class="btn primary" id="chat-send">Send</button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('chat-send').onclick = async () => {
+    const msgInput = document.getElementById('chat-message');
+    const log = document.getElementById('chat-log');
+    const userMsg = msgInput.value.trim();
+    if(!userMsg) return;
+    log.innerHTML += `<div class="bubble user">${userMsg}</div>`;
+    msgInput.value = '';
+    const res = await fetch("{{ url_for('chat') }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: userMsg})
+    });
+    const data = await res.json();
+    log.innerHTML += `<div class="bubble ai">${data.reply}</div>`;
+    log.scrollTop = log.scrollHeight;
+};
+</script>
+{% endblock %}

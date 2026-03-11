@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}OpportunityAI - Discover{% endblock %}
+{% block content %}
+<section class="py-5 bg-surface">
+    <div class="container">
+        <div class="row align-items-center mb-4">
+            <div class="col-lg-7">
+                <p class="text-uppercase text-info fw-bold small mb-1">OpportunityAI</p>
+                <h1 class="fw-bold text-white mb-2">AI-powered opportunity discovery</h1>
+                <p class="text-muted mb-0">Tell us about you and we’ll surface scholarships, internships, hackathons, grants, and competitions.</p>
+            </div>
+            <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+                <a href="{% url 'opportunities' %}" class="btn btn-outline-light">Browse All Opportunities</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card glass-card border-0 shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">Your Profile</h5>
+                    <form method="POST" class="d-flex flex-column gap-3">
+                        {% csrf_token %}
+                        <div>
+                            <label class="form-label text-muted small">Age</label>
+                            <input type="number" name="age" class="form-control" min="12" max="40" required>
+                        </div>
+                        <div>
+                            <label class="form-label text-muted small">Country</label>
+                            <input type="text" name="country" class="form-control" placeholder="Kenya, USA, India..." required>
+                        </div>
+                        <div>
+                            <label class="form-label text-muted small">Education Level</label>
+                            <select name="education_level" class="form-select" required>
+                                <option value="high school">High School</option>
+                                <option value="undergraduate">Undergraduate</option>
+                                <option value="graduate">Graduate</option>
+                                <option value="any">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label text-muted small">Skills (comma separated)</label>
+                            <input type="text" name="skills" class="form-control" placeholder="python, design, leadership">
+                        </div>
+                        <div>
+                            <label class="form-label text-muted small">Interests (comma separated)</label>
+                            <input type="text" name="interests" class="form-control" placeholder="ai, startups, sustainability">
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit">Get AI Recommendations</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card glass-card border-0 shadow-sm p-4 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-2"><i class="fas fa-wand-magic-sparkles"></i></div>
+                        <h5 class="fw-bold mb-0">Recommended for you</h5>
+                    </div>
+                    {% if recommendations %}
+                        <div class="row g-3">
+                            {% for opp in recommendations %}
+                            <div class="col-md-6">
+                                <div class="card h-100 border-0 shadow-sm hover-rise p-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-info-subtle text-info">{{ opp.category|title }}</span>
+                                        <span class="badge bg-success-subtle text-success">Available</span>
+                                    </div>
+                                    <h6 class="fw-bold mb-1">{{ opp.title }}</h6>
+                                    <p class="text-muted small mb-1">{{ opp.organization }} · {{ opp.location }}</p>
+                                    {% if opp.deadline %}<p class="small text-warning mb-1"><i class="fas fa-clock"></i> Deadline: {{ opp.deadline }}</p>{% endif %}
+                                    <p class="small text-muted">{{ opp.description }}</p>
+                                    <a href="{{ opp.application_link }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm w-100">Apply</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Submit your profile to see matches.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card glass-card border-0 shadow-sm p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-2" style="background: var(--gradient-secondary);"><i class="fas fa-compass"></i></div>
+                        <h5 class="fw-bold mb-0">Live web suggestions</h5>
+                    </div>
+                    {% if external %}
+                    <div class="row g-3">
+                        {% for opp in external %}
+                        <div class="col-md-6 col-xl-4">
+                            <div class="card h-100 border-0 shadow-sm hover-rise p-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-info-subtle text-info">{{ opp.category|title }}</span>
+                                    <span class="badge bg-light text-dark">Available</span>
+                                </div>
+                                <h6 class="fw-bold mb-1">{{ opp.title }}</h6>
+                                <p class="text-muted small mb-1">{{ opp.organization }}</p>
+                                <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt"></i> {{ opp.location|default:"Remote" }}</p>
+                                <a href="{{ opp.application_link }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm w-100">Apply</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Submit your profile to fetch live suggestions.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card glass-card border-0 shadow-sm p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="feature-icon me-2" style="background: var(--gradient-primary);"><i class="fas fa-robot"></i></div>
+                        <h5 class="fw-bold mb-0">Ask OpportunityAI</h5>
+                    </div>
+                    <div class="chat" id="chat-box">
+                        <div id="chat-log"></div>
+                        <div class="chat-input">
+                            <input id="chat-message" type="text" placeholder="Ask about internships, scholarships..." class="form-control"/>
+                            <button class="btn btn-primary" id="chat-send">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const sendBtn = document.getElementById('chat-send');
+const msgInput = document.getElementById('chat-message');
+const log = document.getElementById('chat-log');
+function append(role, text){
+    const div = document.createElement('div');
+    div.className = role === 'user' ? 'bubble user' : 'bubble ai';
+    div.innerText = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+}
+sendBtn.onclick = async () => {
+    const text = msgInput.value.trim();
+    if(!text) return;
+    append('user', text);
+    msgInput.value = '';
+    const res = await fetch("{% url 'ai_chat' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: JSON.stringify({message: text})
+    });
+    const data = await res.json();
+    append('ai', data.reply);
+};
+</script>
+{% endblock %}

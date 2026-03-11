@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Job Seeker Dashboard - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">
+                    Welcome, {{ user.first_name }}! 👋
+                </h1>
+                <p class="lead text-muted">Here's your opportunity dashboard.</p>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end gap-3">
+                {% if not job_seeker.portfolio_submitted %}
+                    <a href="{% url 'create_portfolio' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Create Portfolio
+                    </a>
+                {% else %}
+                    <a href="{% url 'view_portfolio' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-briefcase"></i> My Portfolio
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Portfolio Completion Status -->
+        {% if portfolio_completion %}
+        <div class="row mb-5">
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-lg mb-4" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);">
+                    <div class="card-body text-white p-5">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-2">
+                                    <i class="fas fa-rocket"></i> Complete Your Portfolio
+                                </h4>
+                                <p class="mb-0 opacity-90">Build a professional portfolio to attract more opportunities</p>
+                            </div>
+                            <div class="text-end">
+                                <div style="font-size: 3rem; font-weight: bold;">
+                                    {{ portfolio_completion.percentage }}%
+                                </div>
+                                <small class="opacity-75">{{ portfolio_completion.items_completed }}/{{ portfolio_completion.total_items }} items</small>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mb-4" style="height: 8px; background: rgba(255,255,255,0.2);">
+                            <div class="progress-bar" role="progressbar" style="width: {{ portfolio_completion.percentage }}%; background: linear-gradient(90deg, #06b6d4 0%, #ec4899 100%);" aria-valuenow="{{ portfolio_completion.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        {% if portfolio_recommendations %}
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h6 class="fw-bold mb-3">Next Steps:</h6>
+                                <ul class="list-unstyled">
+                                    {% for rec in portfolio_recommendations|slice:":3" %}
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle" style="color: #06b6d4;"></i>
+                                        <span class="ms-2">{{ rec }}</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-lg-6 d-flex align-items-center justify-content-end">
+                                <a href="{% url 'complete_profile' %}" class="btn btn-light btn-lg fw-bold">
+                                    <i class="fas fa-arrow-right"></i> Complete Profile
+                                </a>
+                                {% if not job_seeker.portfolio_submitted %}
+                                <a href="{% url 'auto_generate_portfolio' %}" class="btn btn-outline-light btn-lg fw-bold ms-3">
+                                    <i class="fas fa-magic"></i> Auto-generate Portfolio
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Statistics -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0 bg-primary text-white">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">Total Applications</h6>
+                        <h2 class="fw-bold">{{ total_applications }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0 bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">Shortlisted</h6>
+                        <h2 class="fw-bold">{{ shortlisted }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0 bg-warning text-white">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">Accepted</h6>
+                        <h2 class="fw-bold">{{ accepted }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0 bg-danger text-white">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">Rejected</h6>
+                        <h2 class="fw-bold">{{ rejected }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Recent Applications -->
+                <div class="card shadow-sm border-0 mb-5">
+                    <div class="card-header bg-light border-bottom">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-file-alt"></i> Recent Applications
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if applications %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Opportunity</th>
+                                            <th>Company</th>
+                                            <th>Applied</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for app in applications %}
+                                            <tr>
+                                                <td>
+                                                    <a href="{% url 'opportunity_detail' app.opportunity.id %}" class="fw-bold text-decoration-none">
+                                                        {{ app.opportunity.title }}
+                                                    </a>
+                                                </td>
+                                                <td>{{ app.opportunity.employer.company_name }}</td>
+                                                <td>{{ app.applied_date|date:"M d, Y" }}</td>
+                                                <td>
+                                                    {% if app.status == 'submitted' %}
+                                                        <span class="badge bg-info">📮 Submitted</span>
+                                                    {% elif app.status == 'reviewing' %}
+                                                        <span class="badge bg-warning">👀 Reviewing</span>
+                                                    {% elif app.status == 'shortlisted' %}
+                                                        <span class="badge bg-success">✅ Shortlisted</span>
+                                                    {% elif app.status == 'rejected' %}
+                                                        <span class="badge bg-danger">❌ Rejected</span>
+                                                    {% elif app.status == 'accepted' %}
+                                                        <span class="badge bg-primary">🎉 Accepted</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <a href="{% url 'my_applications' %}" class="btn btn-outline-primary">
+                                View All Applications
+                            </a>
+                        {% else %}
+                            <p class="text-muted">You haven't applied to any opportunities yet.</p>
+                            <a href="{% url 'opportunities' %}" class="btn btn-primary">
+                                Browse Opportunities
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-light border-bottom">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-lightning-bolt"></i> Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a href="{% url 'opportunities' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i> Browse Opportunities
+                        </a>
+                        <a href="{% url 'auto_generate_portfolio' %}" class="btn btn-outline-success">
+                            <i class="fas fa-magic"></i> Auto Portfolio
+                        </a>
+                        <a href="{% url 'add_experience' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-briefcase"></i> Add Experience
+                        </a>
+                        <a href="{% url 'add_education' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-graduation-cap"></i> Add Education
+                        </a>
+                        <a href="{% url 'my_interviews' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-video"></i> My Interviews
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Notifications -->
+                {% if notifications %}
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-light border-bottom">
+                            <h5 class="fw-bold mb-0">
+                                <i class="fas fa-bell"></i> Notifications
+                            </h5>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                            {% for notification in notifications %}
+                                <div class="alert alert-light border-start border-primary mb-2">
+                                    <h6 class="fw-bold mb-1">{{ notification.title }}</h6>
+                                    <small class="text-muted">{{ notification.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

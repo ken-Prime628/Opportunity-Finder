@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Withdraw - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 offset-lg-3">
+                <div class="card shadow-lg border-danger border-3">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Withdrawal</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-warning mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Are you sure?</strong> Once you withdraw this application, you cannot reapply to this opportunity automatically.
+                        </div>
+
+                        <!-- Application Details -->
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Application to Withdraw</h6>
+                                <div class="mb-3">
+                                    <p class="text-muted small mb-1">Position</p>
+                                    <p class="fw-bold">{{ application.opportunity.title }}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <p class="text-muted small mb-1">Company</p>
+                                    <p class="fw-bold">{{ application.opportunity.employer.company_name }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-muted small mb-1">Applied On</p>
+                                    <p class="fw-bold">{{ application.created_at|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Warning Message -->
+                        <div class="alert alert-danger mb-4">
+                            <h6 class="alert-heading"><i class="fas fa-warning me-2"></i>Important</h6>
+                            <ul class="mb-0">
+                                <li>Your application will be marked as withdrawn</li>
+                                <li>The employer will be notified of your withdrawal</li>
+                                <li>You will need to reapply manually if you change your mind</li>
+                                <li>This action cannot be undone immediately</li>
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'application_detail' application.id %}" class="btn btn-secondary flex-grow-1">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <form method="POST" class="flex-grow-1">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="fas fa-trash me-2"></i>Confirm Withdrawal
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

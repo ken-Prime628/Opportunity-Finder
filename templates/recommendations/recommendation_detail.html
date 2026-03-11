@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendation Details - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg" style="border-left: 5px solid #06b6d4;">
+                    <div class="card-body p-5">
+                        <div class="row mb-5">
+                            <div class="col-md-8">
+                                <h4 class="fw-bold mb-2">{{ recommendation.job_seeker.user_profile.user.get_full_name }}</h4>
+                                <p class="text-muted mb-1">
+                                    <i class="fas fa-briefcase me-1"></i>
+                                    {{ recommendation.job_seeker.current_title|default:"Professional" }}
+                                </p>
+                                <p class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ recommendation.job_seeker.user_profile.location|default:"Location not specified" }}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div style="font-size: 3rem; font-weight: bold; color: #06b6d4;">
+                                    {{ recommendation.match_score }}%
+                                </div>
+                                <small class="text-muted">AI Match Score</small>
+                                <div class="mt-3">
+                                    {% if recommendation.match_score >= 80 %}
+                                        <span class="badge bg-success">Excellent Match</span>
+                                    {% elif recommendation.match_score >= 60 %}
+                                        <span class="badge bg-info">Good Match</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Fair Match</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mb-5" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: {{ recommendation.match_score }}%; background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);" aria-valuenow="{{ recommendation.match_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        <div class="mb-5">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-lightbulb text-warning me-2"></i>AI Recommendation
+                            </h5>
+                            <div class="p-3 bg-light rounded">
+                                <p class="mb-0">{{ recommendation.reason|default:"This candidate shows a strong match for your opportunity requirements." }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-5">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-chart-line text-primary me-2"></i>Skills Match
+                            </h5>
+                            <div class="row">
+                                {% with opportunity=recommendation.opportunity %}
+                                    {% if opportunity.required_skills.all %}
+                                        {% for skill in opportunity.required_skills.all|slice:":6" %}
+                                            <div class="col-md-4 mb-2">
+                                                <span class="badge bg-primary" style="font-size: 0.9rem;">{{ skill.name }}</span>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted">No skills required listed</p>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex gap-3 mt-4">
+                            <a href="{% url 'view_user_portfolio' recommendation.job_seeker.id %}" class="btn btn-primary btn-lg fw-bold">
+                                <i class="fas fa-eye"></i> View Portfolio
+                            </a>
+                            <a href="{% url 'ai_recommendations' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

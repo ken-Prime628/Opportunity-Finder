@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Opportunity Finder - Home{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5 py-lg-5">
+    <div class="hero-glow glow-1"></div>
+    <div class="hero-glow glow-2"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <span class="chip mb-3"><i class="fas fa-bolt"></i> Premium launch</span>
+                <h1 class="display-3 fw-bold mb-4 text-white">
+                    Connect Globally.<br>
+                    <span class="text-gradient">Grow Exponentially.</span>
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    Join thousands of professionals discovering their perfect opportunities. Build your portfolio, connect with global employers, and launch your dream career today.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-rocket"></i> Get Started Free
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg fw-bold px-5">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                    {% else %}
+                        <a href="{% url 'opportunities' %}" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-briefcase"></i> Explore Opportunities
+                        </a>
+                        <a href="{% url 'ai_discover' %}" class="btn btn-outline-light btn-lg fw-bold px-5">
+                            <i class="fas fa-robot"></i> AI Discover
+                        </a>
+                        {% if user.profile.user_type == 'job_seeker' %}
+                            <a href="{% url 'view_portfolio' %}" class="btn btn-outline-light btn-lg fw-bold px-5">
+                                <i class="fas fa-star"></i> My Portfolio
+                            </a>
+                        {% else %}
+                            <a href="{% url 'create_opportunity' %}" class="btn btn-outline-light btn-lg fw-bold px-5">
+                                <i class="fas fa-plus"></i> Post Opportunity
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-3 align-items-center text-white-50 mt-4 small fw-semibold">
+                    <span><i class="fas fa-check-circle text-success me-2"></i>No credit card required</span>
+                    <span><i class="fas fa-check-circle text-success me-2"></i>Free premium access</span>
+                    <span><i class="fas fa-check-circle text-success me-2"></i>Instant activation</span>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-3 mt-lg-0">
+                <div class="hero-card rounded-4 p-4 text-center">
+                    <div class="display-1 text-gradient mb-3"><i class="fas fa-globe"></i></div>
+                    <p class="mb-4 text-white-50">AI-matched roles • Interview-ready portfolios • Verified companies</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <div class="stat-tile text-start">
+                            <div class="text-muted small">Opportunities</div>
+                            <div class="h3 fw-bold text-dark mb-0">{{ featured_opportunities }}</div>
+                        </div>
+                        <div class="stat-tile text-start">
+                            <div class="text-muted small">Companies</div>
+                            <div class="h3 fw-bold text-dark mb-0">{{ total_companies }}</div>
+                        </div>
+                        <div class="stat-tile text-start">
+                            <div class="text-muted small">Success Stories</div>
+                            <div class="h3 fw-bold text-dark mb-0">{{ total_seekers }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-surface">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-2">Why Choose Opportunity Finder?</h2>
+            <p class="lead text-muted" style="max-width: 640px; margin: 0 auto;">
+                Everything you need to land your dream job in one powerful platform
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card hover-rise text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Global Opportunities</h5>
+                    <p class="text-muted mb-0">Access thousands of opportunities from verified employers worldwide—jobs, internships, scholarships, and fellowships.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card hover-rise text-center">
+                    <div class="feature-icon mb-3" style="background: var(--gradient-secondary); box-shadow: 0 10px 25px rgba(6,182,212,0.35);">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">AI-Powered Matching</h5>
+                    <p class="text-muted mb-0">Intelligent recommendations connect the right candidates with the right opportunities based on skills and experience.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card hover-rise text-center">
+                    <div class="feature-icon mb-3" style="background: var(--gradient-accent); box-shadow: 0 10px 25px rgba(236,72,153,0.35);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Secure & Trusted</h5>
+                    <p class="text-muted mb-0">Verified companies, secure authentication, and safe data handling for peace of mind.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-tile text-center h-100 hover-rise" style="background: linear-gradient(135deg, #ede9fe, #ffffff);">
+                    <div class="mb-2 text-primary"><i class="fas fa-briefcase fa-2x"></i></div>
+                    <h3 class="fw-bold mb-1">{{ featured_opportunities }}</h3>
+                    <p class="text-muted mb-0">Active Opportunities</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-tile text-center h-100 hover-rise" style="background: linear-gradient(135deg, #ecfeff, #ffffff);">
+                    <div class="mb-2 text-info"><i class="fas fa-building fa-2x"></i></div>
+                    <h3 class="fw-bold mb-1">{{ total_companies }}</h3>
+                    <p class="text-muted mb-0">Verified Companies</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-tile text-center h-100 hover-rise" style="background: linear-gradient(135deg, #fff1f2, #ffffff);">
+                    <div class="mb-2 text-danger"><i class="fas fa-users fa-2x"></i></div>
+                    <h3 class="fw-bold mb-1">{{ total_seekers }}</h3>
+                    <p class="text-muted mb-0">Success Stories</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-tile text-center h-100 hover-rise" style="background: linear-gradient(135deg, #fef3c7, #ffffff);">
+                    <div class="mb-2 text-warning"><i class="fas fa-globe fa-2x"></i></div>
+                    <h3 class="fw-bold mb-1">50+</h3>
+                    <p class="text-muted mb-0">Global Countries</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="cta-banner px-4 px-lg-5 py-5 text-center">
+            <div class="position-relative" style="z-index: 1;">
+                <h3 class="display-5 fw-bold mb-3">Ready to Transform Your Career?</h3>
+                <p class="lead mb-4" style="max-width: 640px; margin: 0 auto;">
+                    Join thousands of professionals who have found their dream opportunities on Opportunity Finder. Your next big break is a few clicks away.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-rocket"></i> Join Now - It's Free
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg fw-bold px-5">
+                            <i class="fas fa-sign-in-alt"></i> Already a Member?
+                        </a>
+                    {% else %}
+                        <a href="{% url 'opportunities' %}" class="btn btn-light btn-lg fw-bold px-5">
+                            <i class="fas fa-arrow-right"></i> Start Exploring
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

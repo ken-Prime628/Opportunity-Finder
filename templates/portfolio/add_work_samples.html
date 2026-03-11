@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Work Samples - Opportunity Finder{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Page Header -->
+            <div class="mb-5">
+                <h1 class="fw-bold mb-2">
+                    <i class="fas fa-images text-primary"></i> Add Work Samples
+                </h1>
+                <p class="text-muted">Showcase your best projects and work to employers</p>
+            </div>
+
+            <!-- Add New Work Sample Form -->
+            <div class="card shadow-sm mb-5">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus"></i> New Work Sample
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_title" class="form-label">Project Title</label>
+                            <input type="text" class="form-control" id="id_title" name="title" required>
+                            <small class="text-muted">e.g., E-commerce Website, Mobile App, Portfolio</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_description" class="form-label">Description</label>
+                            <textarea class="form-control" id="id_description" name="description" rows="4" required></textarea>
+                            <small class="text-muted">Describe what you built and your role in the project</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_image" class="form-label">Project Image</label>
+                            <input type="file" class="form-control" id="id_image" name="image" accept="image/*">
+                            <small class="text-muted">Upload a screenshot or image of your project (JPG, PNG, GIF)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_project_url" class="form-label">Project URL (Optional)</label>
+                            <input type="url" class="form-control" id="id_project_url" name="project_url" placeholder="https://...">
+                            <small class="text-muted">Link to live project or GitHub repository</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_technologies_used" class="form-label">Technologies Used (Optional)</label>
+                            <input type="text" class="form-control" id="id_technologies_used" name="technologies_used" placeholder="e.g., Python, Django, React, PostgreSQL">
+                            <small class="text-muted">Comma-separated list of technologies</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Add Work Sample
+                            </button>
+                            <a href="{% url 'view_portfolio' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back to Portfolio
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Existing Work Samples -->
+            {% if work_samples %}
+                <div class="mb-5">
+                    <h3 class="fw-bold mb-4">
+                        <i class="fas fa-gallery"></i> Your Work Samples ({{ work_samples.count }})
+                    </h3>
+                    
+                    <div class="row">
+                        {% for sample in work_samples %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card shadow-sm h-100 hover-shadow">
+                                    {% if sample.image %}
+                                        <img src="{{ sample.image.url }}" class="card-img-top" alt="{{ sample.title }}" style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                            <i class="fas fa-image fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold">{{ sample.title }}</h5>
+                                        <p class="card-text text-muted small">{{ sample.description|truncatewords:20 }}</p>
+                                        
+                                        {% if sample.tech_list %}
+                                            <div class="mb-3">
+                                                {% for tech in sample.tech_list %}
+                                                    <span class="badge bg-info">{{ tech }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if sample.project_url %}
+                                            <a href="{{ sample.project_url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-2">
+                                                <i class="fas fa-external-link-alt"></i> View Project
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="card-footer bg-light">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i> 
+                                            {% if sample.created_at %}
+                                                {{ sample.created_at|date:"M d, Y" }}
+                                            {% else %}
+                                                Recently added
+                                            {% endif %}
+                                        </small>
+                                        <a href="{% url 'delete_work_sample' sample.id %}" 
+                                           class="btn btn-sm btn-outline-danger float-end"
+                                           onclick="return confirm('Delete this work sample?')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>No work samples yet!</strong> Add your first project to showcase your portfolio.
+                </div>
+            {% endif %}
+
+            <!-- Portfolio Info -->
+            <div class="card bg-light border-0 mt-5">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-3">
+                        <i class="fas fa-lightbulb text-warning"></i> Tips for Great Work Samples
+                    </h5>
+                    <ul class="mb-0">
+                        <li><strong>Be Specific:</strong> Describe what problem you solved and how</li>
+                        <li><strong>Show Results:</strong> Include metrics, impact, or achievements</li>
+                        <li><strong>Highlight Your Role:</strong> Clearly state what you did specifically</li>
+                        <li><strong>Use Quality Images:</strong> Clear, professional screenshots work best</li>
+                        <li><strong>Include Links:</strong> Provide live links when possible for verification</li>
+                        <li><strong>Keep It Current:</strong> Update samples to reflect your latest skills</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}My Professional Portfolio - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Portfolio Header -->
+        <div class="row mb-5">
+            <div class="col-lg-8 offset-lg-2">
+                <div class="card shadow-xl border-0 mb-4">
+                    <div class="card-body p-5 text-center">
+                        <!-- Profile Picture -->
+                        <div class="mb-4">
+                            {% if job_seeker.user_profile.profile_image %}
+                                <img src="{{ job_seeker.user_profile.profile_image.url }}" class="avatar avatar-lg" alt="{{ job_seeker.user_profile.user.get_full_name }}">
+                            {% else %}
+                                <div class="avatar avatar-lg bg-gradient d-flex align-items-center justify-content-center" style="font-size: 2.5rem; color: white;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Name -->
+                        <h1 class="text-gradient mb-2">{{ job_seeker.user_profile.user.get_full_name }}</h1>
+                        
+                        <!-- Professional Title -->
+                        <p class="h4 text-muted mb-3">{{ job_seeker.current_title|default:job_seeker.headline }}</p>
+                        
+                        <!-- Bio -->
+                        {% if job_seeker.user_profile.bio %}
+                            <p class="lead mb-4">{{ job_seeker.user_profile.bio }}</p>
+                        {% endif %}
+                        
+                        <!-- Contact Info -->
+                        <div class="d-flex gap-3 justify-content-center flex-wrap mb-4">
+                            <span><i class="fas fa-envelope text-primary me-2"></i>{{ job_seeker.user_profile.user.email }}</span>
+                            {% if job_seeker.user_profile.phone %}
+                                <span><i class="fas fa-phone text-primary me-2"></i>{{ job_seeker.user_profile.phone }}</span>
+                            {% endif %}
+                            {% if job_seeker.user_profile.location %}
+                                <span><i class="fas fa-map-marker-alt text-primary me-2"></i>{{ job_seeker.user_profile.location }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-center flex-wrap">
+                            <a href="{% url 'edit_profile' %}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Edit Profile
+                            </a>
+                            <a href="{% url 'view_portfolio' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-briefcase me-2"></i>View Portfolio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portfolio Completion Progress -->
+        {% if completion %}
+            <div class="row mb-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">Portfolio Completion</h5>
+                                <span class="badge bg-primary">{{ completion.percentage }}%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-gradient" style="width: {{ completion.percentage }}%; background: linear-gradient(90deg, #7c3aed 0%, #ec4899 100%);"></div>
+                            </div>
+                            <p class="text-muted small mb-0">{{ completion.items_completed }} of {{ completion.total_items }} items completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Missing Items Recommendations -->
+            {% if recommendations %}
+                <div class="row mb-5">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="alert alert-info mb-0">
+                            <h6 class="alert-heading"><i class="fas fa-lightbulb me-2"></i>Complete Your Portfolio</h6>
+                            <p class="mb-2">To maximize your chances, complete these items:</p>
+                            <ul class="mb-0">
+                                {% for rec in recommendations %}
+                                    <li>{{ rec }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <!-- Experience Section -->
+        {% if experiences %}
+            <div class="row mb-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <h2 class="mb-4"><i class="fas fa-briefcase me-2 text-primary"></i>Professional Experience</h2>
+                    {% for exp in experiences %}
+                        <div class="card shadow-md border-0 mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">{{ exp.job_title }}</h5>
+                                        <p class="text-muted mb-2"><i class="fas fa-building me-2"></i>{{ exp.company }}</p>
+                                    </div>
+                                    {% if exp.currently_working %}
+                                        <span class="badge bg-success">Current</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    {% if exp.start_date %}{{ exp.start_date|date:"M Y" }}{% endif %} - 
+                                    {% if exp.currently_working %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                                </p>
+                                <p>{{ exp.description }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Education Section -->
+        {% if educations %}
+            <div class="row mb-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <h2 class="mb-4"><i class="fas fa-graduation-cap me-2 text-primary"></i>Education</h2>
+                    {% for edu in educations %}
+                        <div class="card shadow-md border-0 mb-3">
+                            <div class="card-body">
+                                <h5 class="fw-bold mb-1">{{ edu.degree }} in {{ edu.field_of_study }}</h5>
+                                <p class="text-muted mb-2"><i class="fas fa-university me-2"></i>{{ edu.school }}</p>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    {% if edu.start_date %}{{ edu.start_date|date:"M Y" }}{% endif %} - 
+                                    {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% endif %}
+                                </p>
+                                {% if edu.grade %}
+                                    <p class="small mb-0"><strong>Grade:</strong> {{ edu.grade }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Skills Section -->
+        {% if skills %}
+            <div class="row mb-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <h2 class="mb-4"><i class="fas fa-star me-2 text-primary"></i>Skills</h2>
+                    <div class="card shadow-md border-0">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in skills %}
+                                    <span class="badge bg-primary">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Work Samples Section -->
+        {% if work_samples %}
+            <div class="row mb-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <h2 class="mb-4"><i class="fas fa-images me-2 text-primary"></i>Featured Work</h2>
+                    <div class="row">
+                        {% for sample in work_samples %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card shadow-md border-0 h-100">
+                                    {% if sample.image %}
+                                        <img src="{{ sample.image.url }}" class="card-img-top portfolio-image" alt="{{ sample.title }}">
+                                    {% else %}
+                                        <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 250px;">
+                                            <i class="fas fa-project-diagram fa-3x text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h6 class="fw-bold">{{ sample.title }}</h6>
+                                        <p class="text-muted small mb-3">{{ sample.description|truncatewords:20 }}</p>
+                                        {% if sample.technologies_used %}
+                                            <div class="mb-3">
+                                                {% for tech in sample.technologies_used|split:"," %}
+                                                    <span class="badge bg-info">{{ tech|trim }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if sample.url %}
+                                            <a href="{{ sample.url }}" target="_blank" class="btn btn-sm btn-primary w-100">
+                                                View Project <i class="fas fa-external-link-alt ms-2"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

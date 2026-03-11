@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Recommendations - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-brain"></i> AI Recommendations
+                </h1>
+                <p class="lead text-muted">Personalized candidate recommendations based on job requirements and portfolio matches.</p>
+            </div>
+        </div>
+        
+        {% if recommendations %}
+            <div class="row">
+                {% for recommendation in recommendations %}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(6, 182, 212, 0.02) 100%); border-left: 5px solid #06b6d4;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title fw-bold">{{ recommendation.job_seeker.user_profile.user.get_full_name }}</h5>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-briefcase me-1"></i>{{ recommendation.job_seeker.current_title|default:"Not specified" }}
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <div style="font-size: 2rem; font-weight: bold; color: #06b6d4;">
+                                            {{ recommendation.match_score }}%
+                                        </div>
+                                        <small class="text-muted">Match Score</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar" role="progressbar" style="width: {{ recommendation.match_score }}%; background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);" aria-valuenow="{{ recommendation.match_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                
+                                {% if recommendation.reason %}
+                                    <p class="text-muted mb-4">
+                                        <i class="fas fa-lightbulb me-2 text-warning"></i>
+                                        <em>{{ recommendation.reason|truncatewords:20 }}</em>
+                                    </p>
+                                {% endif %}
+                                
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'recommendation_detail' recommendation.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View Profile
+                                    </a>
+                                    <a href="{% url 'explore_portfolios' %}?search={{ recommendation.job_seeker.id }}" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-briefcase"></i> Portfolio
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+                    <h5 class="fw-bold mb-2">No Recommendations Available</h5>
+                    <p class="text-muted mb-4">Post job opportunities to receive AI-powered candidate recommendations.</p>
+                    <a href="{% url 'my_opportunities' %}" class="btn btn-primary">
+                        <i class="fas fa-briefcase"></i> Manage Opportunities
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

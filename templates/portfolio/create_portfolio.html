@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Portfolio - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-5">
+                        <h2 class="card-title fw-bold mb-4">
+                            <i class="fas fa-briefcase"></i> Create Your Portfolio
+                        </h2>
+                        <p class="text-muted mb-4">
+                            Your portfolio is your professional showcase. Make it count! 💼
+                        </p>
+                        
+                        <form method="POST" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Portfolio Title *</label>
+                                {{ form.title }}
+                                <small class="text-muted">e.g., Full Stack Developer Portfolio</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.summary.id_for_label }}" class="form-label fw-bold">Summary *</label>
+                                {{ form.summary }}
+                                <small class="text-muted">Describe your professional background and specialties</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.skills.id_for_label }}" class="form-label fw-bold">Skills</label>
+                                <div style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px;">
+                                    {{ form.skills }}
+                                </div>
+                                <small class="text-muted">Select multiple skills to highlight your expertise</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.portfolio_url.id_for_label }}" class="form-label fw-bold">Portfolio Website (Optional)</label>
+                                {{ form.portfolio_url }}
+                                <small class="text-muted">Link to your personal website or online portfolio</small>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                {{ form.is_public }}
+                                <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                    Make this portfolio public (visible to employers)
+                                </label>
+                            </div>
+                            
+                            <div class="mt-5 d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                    <i class="fas fa-check"></i> Create Portfolio
+                                </button>
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

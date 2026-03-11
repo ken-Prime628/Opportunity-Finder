@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Employer Dashboard - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">
+                    Welcome, {{ employer.company_name }}! 👋
+                </h1>
+                <p class="lead text-muted">Manage your opportunities, applications, and interviews.</p>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end gap-3">
+                <a href="{% url 'create_opportunity' %}" class="btn btn-primary btn-lg" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border: none;">
+                    <i class="fas fa-plus"></i> Post Opportunity
+                </a>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards with Premium Gradients -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 30px rgba(124, 58, 237, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px rgba(0,0,0,0.1)';">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">
+                            <i class="fas fa-briefcase"></i> Opportunities
+                        </h6>
+                        <h2 class="fw-bold">{{ total_opportunities }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 30px rgba(6, 182, 212, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px rgba(0,0,0,0.1)';">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">
+                            <i class="fas fa-inbox"></i> Applications
+                        </h6>
+                        <h2 class="fw-bold">{{ total_applications }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); color: white; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 30px rgba(236, 72, 153, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px rgba(0,0,0,0.1)';">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">
+                            <i class="fas fa-star"></i> Shortlisted
+                        </h6>
+                        <h2 class="fw-bold">{{ shortlisted }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 30px rgba(245, 158, 11, 0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px rgba(0,0,0,0.1)';">
+                    <div class="card-body">
+                        <h6 class="card-title font-weight-bold mb-2">
+                            <i class="fas fa-video"></i> Interviews
+                        </h6>
+                        <h2 class="fw-bold">{{ interviews_scheduled }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Recent Applications -->
+                <div class="card shadow-lg border-0 mb-5">
+                    <div class="card-header" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); border-bottom: 2px solid #e5e7eb;">
+                        <h5 class="fw-bold mb-0" style="color: #7c3aed;">
+                            <i class="fas fa-file-alt"></i> Recent Applications
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_applications %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid #e5e7eb;">
+                                            <th style="color: #7c3aed; font-weight: bold;">Candidate</th>
+                                            <th style="color: #7c3aed; font-weight: bold;">Opportunity</th>
+                                            <th style="color: #7c3aed; font-weight: bold;">Applied</th>
+                                            <th style="color: #7c3aed; font-weight: bold;">Status</th>
+                                            <th style="color: #7c3aed; font-weight: bold;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for app in recent_applications %}
+                                            <tr style="transition: background 0.2s;" onmouseover="this.style.background='#f8fafc';" onmouseout="this.style.background='white';">
+                                                <td>
+                                                    <a href="{% url 'view_user_profile' app.job_seeker.user_profile.user.id %}" class="fw-bold text-decoration-none" style="color: #7c3aed;">
+                                                        {{ app.job_seeker.user_profile.user.get_full_name }}
+                                                    </a>
+                                                </td>
+                                                <td>{{ app.opportunity.title }}</td>
+                                                <td>{{ app.applied_date|date:"M d, Y" }}</td>
+                                                <td>
+                                                    {% if app.status == 'submitted' %}
+                                                        <span class="badge" style="background: #06b6d4; color: white;">📮 Submitted</span>
+                                                    {% elif app.status == 'reviewing' %}
+                                                        <span class="badge" style="background: #f59e0b; color: white;">👀 Reviewing</span>
+                                                    {% elif app.status == 'shortlisted' %}
+                                                        <span class="badge" style="background: #ec4899; color: white;">⭐ Shortlisted</span>
+                                                    {% elif app.status == 'accepted' %}
+                                                        <span class="badge" style="background: #10b981; color: white;">✅ Accepted</span>
+                                                    {% elif app.status == 'rejected' %}
+                                                        <span class="badge" style="background: #ef4444; color: white;">❌ Rejected</span>
+                                                    {% else %}
+                                                        <span class="badge" style="background: #6b7280; color: white;">{{ app.get_status_display }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <a href="{% url 'application_detail' app.id %}" class="btn btn-sm" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; border: none; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.85rem;">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center py-4">
+                                <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.5;"></i>
+                                <br>No applications yet.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="card shadow-lg border-0 mb-4">
+                    <div class="card-header" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); border-bottom: 2px solid #e5e7eb;">
+                        <h5 class="fw-bold mb-0" style="color: #7c3aed;">
+                            <i class="fas fa-lightning-bolt"></i> Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a href="{% url 'my_opportunities' %}" class="btn" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); color: #7c3aed; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; text-decoration: none; transition: all 0.3s;" onmouseover="this.style.background='linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%)'; this.style.boxShadow='0 4px 12px rgba(124, 58, 237, 0.2)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%)'; this.style.boxShadow='none';">
+                            <i class="fas fa-list"></i> My Opportunities
+                        </a>
+                        <a href="{% url 'ai_recommendations' %}" class="btn" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(190, 24, 93, 0.1) 100%); color: #ec4899; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; text-decoration: none; transition: all 0.3s;" onmouseover="this.style.background='linear-gradient(135deg, rgba(236, 72, 153, 0.2) 0%, rgba(190, 24, 93, 0.2) 100%)'; this.style.boxShadow='0 4px 12px rgba(236, 72, 153, 0.2)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(190, 24, 93, 0.1) 100%)'; this.style.boxShadow='none';">
+                            <i class="fas fa-brain"></i> AI Insights
+                        </a>
+                        <a href="{% url 'explore_portfolios' %}" class="btn" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%); color: #f59e0b; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; text-decoration: none; transition: all 0.3s;" onmouseover="this.style.background='linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.2) 100%)'; this.style.boxShadow='0 4px 12px rgba(245, 158, 11, 0.2)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%)'; this.style.boxShadow='none';">
+                            <i class="fas fa-search"></i> Explore Portfolios
+                        </a>
+                        <a href="{% url 'my_interviews' %}" class="btn" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%); color: #06b6d4; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; text-decoration: none; transition: all 0.3s;" onmouseover="this.style.background='linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(8, 145, 178, 0.2) 100%)'; this.style.boxShadow='0 4px 12px rgba(6, 182, 212, 0.2)';" onmouseout="this.style.background='linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%)'; this.style.boxShadow='none';">
+                            <i class="fas fa-video"></i> Scheduled Interviews
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Notifications -->
+                {% if notifications %}
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%); border-bottom: 2px solid #e5e7eb;">
+                            <h5 class="fw-bold mb-0" style="color: #7c3aed;">
+                                <i class="fas fa-bell"></i> Notifications
+                            </h5>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                            {% for notification in notifications %}
+                                <div class="alert alert-light border-start" style="border-color: #7c3aed; background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%); margin-bottom: 12px;">
+                                    <h6 class="fw-bold mb-1" style="color: #7c3aed;">{{ notification.title }}</h6>
+                                    <small class="text-muted">{{ notification.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

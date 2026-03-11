@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Applications - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-file-alt"></i> Applications for {{ opportunity.title }}
+                </h1>
+                <p class="lead text-muted">Review and manage candidate applications.</p>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end">
+                <a href="{% url 'my_opportunities' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                    <i class="fas fa-arrow-left"></i> Back to Opportunities
+                </a>
+            </div>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="mb-4 border-bottom">
+            <a href="?status=" class="px-4 py-3 fw-bold" style="border-bottom: 3px solid {% if not status %}#2563eb{% else %}transparent{% endif %}; color: {% if not status %}#2563eb{% else %}#6b7280{% endif %}; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#2563eb';" onmouseout="this.style.color='{% if not status %}#2563eb{% else %}#6b7280{% endif %}';">
+                All Applications ({{ applications.count }})
+            </a>
+            <a href="?status=submitted" class="px-4 py-3 fw-bold" style="border-bottom: 3px solid {% if status == 'submitted' %}#0ea5e9{% else %}transparent{% endif %}; color: {% if status == 'submitted' %}#0ea5e9{% else %}#6b7280{% endif %}; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#0ea5e9';" onmouseout="this.style.color='{% if status == 'submitted' %}#0ea5e9{% else %}#6b7280{% endif %}';">
+                Submitted
+            </a>
+            <a href="?status=reviewing" class="px-4 py-3 fw-bold" style="border-bottom: 3px solid {% if status == 'reviewing' %}#f59e0b{% else %}transparent{% endif %}; color: {% if status == 'reviewing' %}#f59e0b{% else %}#6b7280{% endif %}; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#f59e0b';" onmouseout="this.style.color='{% if status == 'reviewing' %}#f59e0b{% else %}#6b7280{% endif %}';">
+                Under Review
+            </a>
+            <a href="?status=shortlisted" class="px-4 py-3 fw-bold" style="border-bottom: 3px solid {% if status == 'shortlisted' %}#22c55e{% else %}transparent{% endif %}; color: {% if status == 'shortlisted' %}#22c55e{% else %}#6b7280{% endif %}; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#22c55e';" onmouseout="this.style.color='{% if status == 'shortlisted' %}#22c55e{% else %}#6b7280{% endif %}';">
+                Shortlisted
+            </a>
+            <a href="?status=rejected" class="px-4 py-3 fw-bold" style="border-bottom: 3px solid {% if status == 'rejected' %}#ef4444{% else %}transparent{% endif %}; color: {% if status == 'rejected' %}#ef4444{% else %}#6b7280{% endif %}; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#ef4444';" onmouseout="this.style.color='{% if status == 'rejected' %}#ef4444{% else %}#6b7280{% endif %}';">
+                Rejected
+            </a>
+        </div>
+        
+        {% if applications %}
+            <div class="row">
+                {% for application in applications %}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card shadow-sm border-0 h-100" style="border-left: 5px solid {% if application.status == 'shortlisted' %}#10b981{% elif application.status == 'rejected' %}#ef4444{% else %}#7c3aed{% endif %};">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title fw-bold">{{ application.job_seeker.user_profile.user.get_full_name }}</h5>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-briefcase me-1"></i>
+                                            {{ application.job_seeker.current_title|default:"Job Seeker" }}
+                                        </p>
+                                    </div>
+                                    <span class="badge bg-{% if application.status == 'shortlisted' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'reviewing' %}warning{% elif application.status == 'accepted' %}primary{% else %}secondary{% endif %}">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </div>
+                                
+                                <p class="text-muted mb-3">
+                                    <small>Applied on: {{ application.applied_date|date:"M d, Y H:i" }}</small>
+                                </p>
+                                
+                                {% if application.cover_letter %}
+                                    <div class="mb-3 p-2 bg-light rounded">
+                                        <small class="text-muted">Cover Letter:</small>
+                                        <p class="mb-0 text-sm">{{ application.cover_letter|truncatewords:20 }}</p>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'application_detail' application.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    <a href="{% url 'view_user_portfolio' application.job_seeker.id %}" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-briefcase"></i> Portfolio
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="fw-bold mb-2">No Applications Found</h5>
+                    <p class="text-muted mb-4">This opportunity hasn't received any applications yet. Check back soon!</p>
+                    <a href="{% url 'my_opportunities' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Opportunities
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

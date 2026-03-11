@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your Profile - OpportunityAI{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>Tell us about you</h2>
+    <form method="POST" action="{{ url_for('recommend') }}" class="grid">
+        <label>Age
+            <input type="number" name="age" min="12" max="40" required>
+        </label>
+        <label>Country
+            <input type="text" name="country" placeholder="Kenya, USA, India..." required>
+        </label>
+        <label>Education level
+            <select name="education_level" required>
+                <option value="high school">High School</option>
+                <option value="undergraduate">Undergraduate</option>
+                <option value="graduate">Graduate</option>
+                <option value="any">Other</option>
+            </select>
+        </label>
+        <label>Skills (comma separated)
+            <input type="text" name="skills" placeholder="python, design, leadership">
+        </label>
+        <label>Interests (comma separated)
+            <input type="text" name="interests" placeholder="ai, startups, sustainability">
+        </label>
+        <div class="full-row">
+            <button class="btn primary" type="submit">Get Recommendations</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

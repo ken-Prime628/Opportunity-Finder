@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Browse Opportunities{% endblock %}
+{% block content %}
+<section class="py-5" style="background: linear-gradient(180deg, #f8fafc 0%, #ffffff 50%, #f1f5f9 100%);">
+    <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+      <div>
+        <h1 class="fw-bold mb-1"><i class="fas fa-briefcase"></i> Browse Opportunities</h1>
+        <p class="text-muted mb-0">Scholarships, internships, hackathons, grants, competitions</p>
+      </div>
+      {% if user.is_authenticated and user.profile.user_type == 'job_seeker' %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'auto_generate_portfolio' %}" class="btn btn-outline-success">
+          <i class="fas fa-magic"></i> Auto-generate Portfolio
+        </a>
+        <a href="{% url 'view_portfolio' %}" class="btn btn-outline-primary">
+          <i class="fas fa-upload"></i> Submit Portfolio
+        </a>
+      </div>
+      {% endif %}
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" class="form-control" style="min-width:220px" placeholder="Keyword" value="{{ q }}">
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for c,v in categories %}
+          <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="location" class="form-control" style="min-width:180px" placeholder="Location" value="{{ location }}">
+        <button class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+      </form>
+    </div>
+
+    {% if recommended %}
+    <div class="mb-4">
+      <div class="d-flex align-items-center mb-2">
+        <div class="feature-icon me-2" style="background: var(--gradient-secondary); box-shadow: 0 10px 25px rgba(6,182,212,0.35);">
+          <i class="fas fa-magic"></i>
+        </div>
+        <h5 class="fw-bold mb-0">Recommended for you</h5>
+      </div>
+      <div class="row g-3">
+        {% for opp in recommended %}
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+              <span class="badge bg-light text-dark mb-2">{{ opp.category|title }}</span>
+              <h6 class="fw-bold">{{ opp.title }}</h6>
+              <p class="small text-muted mb-1">{{ opp.organization }}</p>
+              <p class="small text-muted mb-2"><i class="fas fa-map-marker-alt"></i> {{ opp.location|default:"Remote" }}</p>
+              <a href="{{ opp.application_link }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm w-100">Apply</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+      {% for opp in page_obj %}
+      <div class="col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-lg">
+          <div class="card-body">
+            <span class="badge bg-primary-subtle text-primary mb-2">{{ opp.get_opportunity_type_display }}</span>
+            <h5 class="fw-bold">{{ opp.title }}</h5>
+            <p class="text-muted mb-1">{{ opp.employer.company_name }}</p>
+            <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt"></i> {{ opp.location|default:"Remote" }}</p>
+            {% if opp.application_deadline %}<p class="small text-danger mb-2"><i class="fas fa-clock"></i> Deadline: {{ opp.application_deadline }}</p>{% endif %}
+            <p class="small text-muted">{{ opp.description|truncatewords:25 }}</p>
+            <a href="{% url 'opportunity_detail' opp.id %}" class="btn btn-primary w-100">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="card shadow-lg border-0">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-2" style="opacity:0.4;"></i>
+            <h5 class="fw-bold">No internal opportunities yet</h5>
+            <p class="text-muted mb-0">Try the live web results below.</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if external_opps %}
+    <div class="mt-5">
+      <h5 class="fw-bold mb-3">Live web results</h5>
+      <div class="row g-3">
+        {% for opp in external_opps %}
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-info-subtle text-info">{{ opp.category|title }}</span>
+                <span class="badge bg-success-subtle text-success">Available</span>
+              </div>
+              <h6 class="fw-bold">{{ opp.title }}</h6>
+              <p class="small text-muted mb-1">{{ opp.organization }}</p>
+              <p class="small text-muted mb-2"><i class="fas fa-map-marker-alt"></i> {{ opp.location|default:"Remote" }}</p>
+              <a href="{{ opp.application_link }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm w-100">Apply</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

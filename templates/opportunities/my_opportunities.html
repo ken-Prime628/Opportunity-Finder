@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}My Opportunities - Opportunity Finder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-briefcase"></i> My Opportunities
+                </h1>
+                <p class="lead text-muted">Manage all your posted opportunities and track applications.</p>
+            </div>
+            <div class="col-lg-4 d-flex align-items-center justify-content-end">
+                <a href="{% url 'create_opportunity' %}" class="btn btn-primary btn-lg fw-bold">
+                    <i class="fas fa-plus"></i> Post Opportunity
+                </a>
+            </div>
+        </div>
+        
+        {% if opportunities %}
+            <div class="row">
+                {% for opportunity in opportunities %}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(124, 58, 237, 0.02) 100%); border-left: 5px solid #7c3aed;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title fw-bold">{{ opportunity.title }}</h5>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ opportunity.location }}
+                                        </p>
+                                    </div>
+                                    <span class="badge bg-{% if opportunity.is_active %}success{% else %}secondary{% endif %}">
+                                        {% if opportunity.is_active %}Active{% else %}Closed{% endif %}
+                                    </span>
+                                </div>
+                                
+                                <p class="text-muted mb-3">{{ opportunity.description|truncatewords:20 }}</p>
+                                
+                                <div class="opportunity-stats mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-file-alt me-1"></i>
+                                        {% with app_count=opportunity.applications.count %}
+                                            <strong>{{ app_count }}</strong> application{{ app_count|pluralize }}
+                                        {% endwith %}
+                                    </small><br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Posted: {{ opportunity.posted_date|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'opportunity_detail' opportunity.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{% url 'edit_opportunity' opportunity.id %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'view_opportunity_applications' opportunity.id %}" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-users"></i> Applications
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                    <h5 class="fw-bold mb-2">No Opportunities Posted Yet</h5>
+                    <p class="text-muted mb-4">Start by posting your first job opportunity to find the perfect candidates.</p>
+                    <a href="{% url 'create_opportunity' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Post First Opportunity
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
